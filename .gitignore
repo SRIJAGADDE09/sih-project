@@ -4,6 +4,7 @@ __pycache__/
 .env
 *.db
 *.zip
+.streamlit/secrets.toml
 .pytest_cache/
 .coverage
 frontend/node_modules/

@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:8000,http://127.0.0.1:8000"
     device_api_key: str = "change-this-device-key"
     simulation_mode: bool = True
+    initial_admin_email: str = "admin@smartair.local"
+    initial_admin_password: str = "admin123"
 
 
 settings = Settings()

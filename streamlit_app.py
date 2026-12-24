@@ -5,7 +5,14 @@ import httpx
 import streamlit as st
 
 
-API_URL = os.getenv("AIRGUARD_API_URL", "http://127.0.0.1:8000")
+try:
+    API_URL = st.secrets.get(
+        "AIRGUARD_API_URL",
+        os.getenv("AIRGUARD_API_URL", "http://127.0.0.1:8000"),
+    )
+except FileNotFoundError:
+    API_URL = os.getenv("AIRGUARD_API_URL", "http://127.0.0.1:8000")
+API_URL = API_URL.rstrip("/")
 
 
 def api_get(path: str):

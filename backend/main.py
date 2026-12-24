@@ -9,30 +9,18 @@ from backend.models import entities  # noqa: F401
 from backend.database import SessionLocal
 from backend.api.routes import add_routes
 from backend.iot.simulator import seed_simulation
-from backend.models.entities import PurificationUnit, ThresholdConfiguration, User
+from backend.models.entities import MonitoringDevice, PurificationUnit, ThresholdConfiguration, User
 from backend.security.auth import hash_password
 
-Base.metadata.create_all(bind=engine)
-_startup_db = SessionLocal()
-try:
-    if settings.simulation_mode:
-        seed_simulation(_startup_db)
-    if _startup_db.query(User).count() == 0:
-        _startup_db.add(User(
-            email="admin@smartair.local",
-            name="Local Administrator",
-            password_hash=hash_password("admin123"),
-            role="admin",
-        ))
-    if _startup_db.query(ThresholdConfiguration).count() == 0:
-        _startup_db.add(ThresholdConfiguration())
-    _startup_db.commit()
-finally:
-    _startup_db.close()
 
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
+def initialize_database() -> None:
+    if settings.app_env == "production":
+        if settings.jwt_secret == "change-this-development-secret-with-at-least-32-characters":
+            raise RuntimeError("Set a generated JWT_SECRET before production startup.")
+        if settings.device_api_key == "change-this-device-key" or len(settings.device_api_key) < 32:
+            raise RuntimeError("Set a generated DEVICE_API_KEY of at least 32 characters before production startup.")
+        if len(settings.initial_admin_password) < 16 or settings.initial_admin_password == "admin123":
+            raise RuntimeError("Set a strong INITIAL_ADMIN_PASSWORD of at least 16 characters before production startup.")
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
@@ -40,16 +28,15 @@ async def lifespan(app: FastAPI):
             seed_simulation(db)
         if db.query(User).count() == 0:
             db.add(User(
-                email="admin@smartair.local",
+                email=settings.initial_admin_email.lower(),
                 name="Local Administrator",
-                password_hash=hash_password("admin123"),
+                password_hash=hash_password(settings.initial_admin_password),
                 role="admin",
             ))
         if db.query(ThresholdConfiguration).count() == 0:
             db.add(ThresholdConfiguration())
         db.commit()
         if db.query(PurificationUnit).count() == 0:
-            from backend.models.entities import MonitoringDevice
             for device in db.query(MonitoringDevice).all():
                 db.add(PurificationUnit(
                     name=f"Purifier - {device.location}",
@@ -60,6 +47,14 @@ async def lifespan(app: FastAPI):
             db.commit()
     finally:
         db.close()
+
+
+initialize_database()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    initialize_database()
     yield
 
 

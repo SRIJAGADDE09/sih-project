@@ -90,3 +90,12 @@ def test_simulation_tick_creates_new_readings():
     assert len(response.json()["created"]) >= 1
     after = client.get("/api/readings?limit=500").json()
     assert len(after) >= len(before)
+
+def test_registration_cannot_assign_privileged_role():
+    response = client.post("/api/auth/register", json={
+        "email": "new-viewer@example.test",
+        "name": "New Viewer",
+        "password": "a-strong-password",
+        "role": "admin",
+    })
+    assert response.status_code == 422

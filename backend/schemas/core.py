@@ -102,7 +102,8 @@ class LoginRequest(BaseModel):
 
 
 class RegisterRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+
     email: str
     name: str = Field(min_length=2)
     password: str = Field(min_length=8)
-    role: str = Field(default="viewer", pattern="^(viewer|operator|admin)$")

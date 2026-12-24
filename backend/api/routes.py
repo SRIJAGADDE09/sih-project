@@ -25,7 +25,7 @@ def add_routes(app):
             email=payload.email.lower(),
             name=payload.name,
             password_hash=hash_password(payload.password),
-            role=payload.role,
+            role="viewer",
         )
         db.add(user)
         db.commit()

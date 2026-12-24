@@ -46,6 +46,7 @@ The initial simulation creates three monitoring nodes, historical readings and a
 - Password: `admin123`
 
 Change these credentials outside local development.
+The development credentials are disabled as production bootstrap credentials; production startup requires `INITIAL_ADMIN_EMAIL` and a unique `INITIAL_ADMIN_PASSWORD`. Public self-registration creates viewer accounts only.
 
 Use the dashboard's **Sign in** button for purifier controls and administrator settings.
 
@@ -58,6 +59,22 @@ python -m pytest -q
 ## Safety and simulation
 
 `SIMULATION_MODE=true` explicitly marks generated readings and confirmed simulated actuator feedback. Purifier feedback is never claimed in hardware mode until `/api/purifiers/{unit_id}/feedback` receives authenticated device feedback. The firmware includes no synthetic sensor data.
+
+## Free-tier cloud deployment
+
+The Streamlit app and FastAPI API are separate services. Deploy the API first:
+
+1. In Render, create a **Blueprint** from this repository and select `render.yaml`.
+2. Set `INITIAL_ADMIN_EMAIL` and a unique strong `INITIAL_ADMIN_PASSWORD` in Render's environment prompt. Do not reuse the development password.
+3. Wait until Render's `/api/health` check succeeds and copy the service URL.
+4. In Streamlit Community Cloud, deploy `streamlit_app.py` from branch `main`.
+5. In the Streamlit app settings, add a secret:
+
+   ```toml
+   AIRGUARD_API_URL = "https://YOUR-RENDER-SERVICE.onrender.com"
+   ```
+
+The public demo uses simulated readings. Render's free service may sleep while idle, and its local SQLite storage is ephemeral; records may reset after a restart or redeploy. Use a managed persistent database before relying on stored data or production operation. Never add cloud secrets to this repository.
 
 ## Documentation
 
