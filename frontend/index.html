@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AirGuard Delhi NCR</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#dashboard"><span class="brand-mark">A</span><span>AirGuard</span></a>
+    <nav>
+      <a class="nav-link active" href="#dashboard" data-view="dashboard">Dashboard</a>
+      <a class="nav-link" href="#monitoring" data-view="monitoring">Air Quality</a>
+      <a class="nav-link" href="#devices" data-view="devices">Devices</a>
+      <a class="nav-link" href="#analytics" data-view="analytics">Analytics</a>
+      <a class="nav-link" href="#alerts" data-view="alerts">Alerts</a>
+      <a class="nav-link" href="#assistant" data-view="assistant">AI Assistant</a>
+      <a class="nav-link" href="#settings" data-view="settings">Settings</a>
+    </nav>
+  </aside>
+  <main>
+    <header class="topbar">
+      <button id="menuButton" class="menu-button" aria-label="Open navigation">Menu</button>
+      <div><p class="eyebrow">DELHI NCR NETWORK</p><h1 id="pageTitle">Environmental Dashboard</h1></div>
+      <div class="header-actions"><span id="modeBadge" class="badge">Loading</span><button id="runAgentButton" class="button primary">Run AI analysis</button></div>
+      <div id="authArea" class="auth-area"><button id="loginButton" class="button">Sign in</button></div>
+    </header>
+    <div id="dashboard" class="view active">
+      <section class="metric-grid">
+        <article class="metric"><span>Monitoring nodes</span><strong id="totalNodes">-</strong><small id="nodeHealth">-</small></article>
+        <article class="metric"><span>Online nodes</span><strong id="onlineNodes">-</strong><small>Last 15 minutes</small></article>
+        <article class="metric"><span>Active purifiers</span><strong id="activePurifiers">-</strong><small>Feedback-confirmed state</small></article>
+        <article class="metric critical"><span>Highest PM2.5</span><strong id="highestPm">-</strong><small id="highestLocation">-</small></article>
+      </section>
+      <section class="grid-two">
+        <article class="panel"><div class="panel-header"><div><p class="eyebrow">24 HOUR TREND</p><h2>PM2.5 readings</h2></div></div><canvas id="trendChart" height="220"></canvas></article>
+        <article class="panel"><div class="panel-header"><div><p class="eyebrow">NODE COMPARISON</p><h2>Current PM2.5</h2></div></div><canvas id="locationChart" height="220"></canvas></article>
+      </section>
+      <section class="grid-two">
+        <article class="panel"><div class="panel-header"><h2>Latest locations</h2></div><div id="latestTable" class="table-wrap"></div></article>
+        <article class="panel"><div class="panel-header"><h2>Recent alerts</h2></div><div id="alertList" class="alert-list"></div></article>
+      </section>
+    </div>
+    <div id="monitoring" class="view"><article class="panel"><div class="panel-header"><h2>Historical readings</h2></div><div id="readingsTable" class="table-wrap"></div></article></div>
+    <div id="devices" class="view">
+      <article class="panel">
+        <div class="panel-header"><h2>Monitoring and purification units</h2><button class="button" id="refreshDevices">Refresh</button></div>
+        <form id="deviceForm" class="form-grid">
+          <label>Node name<input name="name" minlength="2" maxlength="255" required></label>
+          <label>Location<input name="location" minlength="2" maxlength="255" required></label>
+          <label>Serial number<input name="serial_number" minlength="3" maxlength="100" required></label>
+          <button class="button primary" type="submit">Add monitoring node</button>
+        </form>
+        <div id="deviceTable" class="table-wrap"></div>
+      </article>
+    </div>
+    <div id="analytics" class="view"><article class="panel"><div class="panel-header"><h2>Location averages</h2></div><canvas id="analyticsChart" height="280"></canvas></article></div>
+    <div id="alerts" class="view"><article class="panel"><div class="panel-header"><h2>Pollution and system alerts</h2></div><div id="allAlerts" class="alert-list"></div></article></div>
+    <div id="assistant" class="view">
+      <article class="panel assistant-panel">
+        <div class="panel-header"><div><p class="eyebrow">DATA-GROUNDED AI</p><h2>Ask AirGuard</h2></div></div>
+        <div id="chatHistory" class="chat-history"><div class="assistant-message">Ask about the highest pollution location, offline nodes, purifier failures, trends, or today's report.</div></div>
+        <form id="assistantForm" class="chat-form"><input id="assistantInput" aria-label="Ask a question" placeholder="Which location has the highest pollution?" required><button class="button primary">Send</button></form>
+      </article>
+    </div>
+    <div id="settings" class="view">
+      <article class="panel"><div class="panel-header"><h2>Pollution thresholds</h2></div>
+        <form id="thresholdForm" class="form-grid">
+          <label>PM2.5 warning <input name="pm25_warning" type="number" step="1" required></label>
+          <label>PM2.5 high <input name="pm25_high" type="number" step="1" required></label>
+          <label>PM2.5 critical <input name="pm25_critical" type="number" step="1" required></label>
+          <label>PM10 warning <input name="pm10_warning" type="number" step="1" required></label>
+          <label>PM10 high <input name="pm10_high" type="number" step="1" required></label>
+          <label>PM10 critical <input name="pm10_critical" type="number" step="1" required></label>
+          <label>Hysteresis <input name="hysteresis" type="number" step="1" required></label>
+          <button class="button primary" type="submit">Save thresholds</button>
+        </form>
+      </article>
+    </div>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="loginDialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <form id="loginForm" class="dialog-card">
+      <h2 id="loginTitle">Sign in</h2>
+      <label>Email<input name="email" type="email" autocomplete="username" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <div class="dialog-actions"><button type="button" id="cancelLogin" class="button">Cancel</button><button class="button primary" type="submit">Sign in</button></div>
+    </form>
+  </div>
+</body>
+</html>
